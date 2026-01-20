@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JS Calculator</title>
+
+    <style>
+        /* General Reset */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: #222;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .calculator-container {
+            background-color: #333;
+            width: 320px;
+            border-radius: 10px;
+            box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        /* Display Screen Style */
+        .display {
+            background-color: #444;
+            color: white;
+            font-size: 2.5rem;
+            text-align: right;
+            padding: 20px;
+            min-height: 80px;
+            word-wrap: break-word;
+        }
+
+        /* Grid System for Buttons */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background-color: #555;
+        }
+
+        .btn {
+            border: none;
+            background-color: #e0e0e0;
+            font-size: 1.5rem;
+            padding: 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #ccc;
+        }
+
+        /* Operator Buttons Styling */
+        .btn.operator {
+            background-color: #f9a825;
+            color: white;
+        }
+
+        .btn.operator:hover {
+            background-color: #f57f17;
+        }
+
+        /* Clear and Backspace specific colors */
+        .btn[data-action="clear"],
+        .btn[data-action="backspace"] {
+            background-color: #ff5252;
+        }
+
+        /* Spanning Columns */
+        .zero {
+            grid-column: span 2;
+        }
+
+        #equals {
+            grid-row: span 2;
+            background-color: #4caf50;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator-container">
+        <div id="display" class="display">0</div>
+
+        <div class="buttons">
+            <button class="btn operator" data-action="clear">C</button>
+            <button class="btn operator" data-action="/">/</button>
+            <button class="btn operator" data-action="*">×</button>
+            <button class="btn operator" data-action="backspace">⌫</button>
+
+            <button class="btn">7</button>
+            <button class="btn">8</button>
+            <button class="btn">9</button>
+            <button class="btn operator" data-action="-">-</button>
+
+            <button class="btn">4</button>
+            <button class="btn">5</button>
+            <button class="btn">6</button>
+            <button class="btn operator" data-action="+">+</button>
+
+            <button class="btn">1</button>
+            <button class="btn">2</button>
+            <button class="btn">3</button>
+            <button class="btn operator" data-action="=" id="equals">=</button>
+
+            <button class="btn zero">0</button>
+            <button class="btn">.</button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+        const buttons = document.querySelectorAll('.btn');
+
+        buttons.forEach(button => {
+            button.addEventListener('click', () => {
+
+                const value = button.innerText;
+                const action = button.dataset.action;
+
+                // 1. Handle Clear (C)
+                if (action === 'clear') {
+                    display.innerText = '0';
+                    return;
+                }
+
+                // 2. Handle Backspace
+                if (action === 'backspace') {
+                    if (display.innerText.length > 1) {
+                        display.innerText = display.innerText.slice(0, -1);
+                    } else {
+                        display.innerText = '0';
+                    }
+                    return;
+                }
+
+                // 3. Handle Calculation (=)
+                if (action === '=') {
+                    try {
+                        let expression = display.innerText.replace('×', '*');
+                        display.innerText = eval(expression);
+                    } catch {
+                        display.innerText = "Error";
+                    }
+                    return;
+                }
+
+                // 4. Handle Input
+                const lastChar = display.innerText.slice(-1);
+                const isOperator = ['+', '-', '*', '/'].includes(value);
+                const lastIsOperator = ['+', '-', '*', '/'].includes(lastChar);
+
+                if (isOperator && lastIsOperator) {
+                    display.innerText = display.innerText.slice(0, -1) + value;
+                    return;
+                }
+
+                if (display.innerText === '0' && value !== '.') {
+                    display.innerText = value;
+                } else {
+                    display.innerText += value;
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
